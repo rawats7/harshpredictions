@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            font-family: 'Rajdhani', sans-serif;
+            overflow: hidden;
+        }
+
+        #bg-site {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            z-index: 1;
+            visibility: hidden;
+        }
+
+        /* ──────────────── LOGIN SCREEN ──────────────── */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at center, #062b1e 0%, #000 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-box {
+            width: 300px;
+            padding: 30px;
+            border-radius: 22px;
+            border: 1.5px solid rgba(0, 255, 136, 0.7);
+            background: rgba(7, 15, 10, 0.94);
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.4), inset 0 0 30px rgba(0, 0, 0, 0.8);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .login-box::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, #00ff8855 0%, transparent 70%);
+            top: -100px;
+            right: -60px;
+            pointer-events: none;
+        }
+        .login-box::after {
+            content: '';
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, #00ffcc44 0%, transparent 70%);
+            bottom: -100px;
+            left: -60px;
+            pointer-events: none;
+        }
+        .login-box h1 {
+            font-family: 'Orbitron';
+            font-size: 18px;
+            color: #00ff88;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px #00ff88;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 5;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 136, 0.5);
+            color: #fff;
+            border-radius: 10px;
+            font-family: 'Orbitron';
+            font-size: 12px;
+            outline: none;
+            transition: 0.3s;
+            position: relative;
+            z-index: 5;
+        }
+        .login-box input:focus {
+            border-color: #00ff88;
+            box-shadow: 0 0 15px #00ff88;
+        }
+        .login-box .royal-command {
+            position: relative;
+            z-index: 5;
+            margin-top: 5px;
+        }
+
+        /* ──────────────── MINI WIDGET ──────────────── */
+        #mini {
+            width: 54px;
+            height: 54px;
+            position: fixed;
+            cursor: grab;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: none;
+            z-index: 1000;
+            touch-action: none;
+        }
+        #mini:active {
+            cursor: grabbing;
+        }
+        #mini img {
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            border: 2px solid #00ff88;
+            background: #0a0c14;
+            z-index: 5;
+            object-fit: cover;
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.9);
+            pointer-events: none;
+        }
+        .crystal-ring {
+            position: absolute;
+            inset: -5px;
+            border-radius: 20px;
+            border: 2px solid transparent;
+            background: linear-gradient(135deg, #00ff88, #00ffcc, #55ff99, #00ff88) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: crystalSpin 4s linear infinite;
+            opacity: 1;
+            box-shadow: 0 0 25px #00ff88;
+            pointer-events: none;
+        }
+
+        /* ──────────────── MAIN PANEL ──────────────── */
+        #main {
+            width: 230px;
+            height: 270px;
+            position: fixed;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            background: linear-gradient(180deg, #062b1e 0%, #041910 50%, #010805 100%);
+            border-radius: 30px;
+            border: 1.5px solid rgba(0, 255, 136, 0.7);
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.5);
+            backdrop-filter: blur(12px);
+            z-index: 1001;
+            touch-action: none;
+        }
+        #main::before {
+            content: '';
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            background: radial-gradient(circle, #00ff8855 0%, transparent 70%);
+            top: -110px;
+            right: -70px;
+            z-index: 0;
+            pointer-events: none;
+        }
+        #main::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, #00ffcc44 0%, transparent 70%);
+            bottom: -110px;
+            left: -70px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-animation {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            overflow: hidden;
+            opacity: 0.45;
+            pointer-events: none;
+        }
+        .matrix-rain {
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(180deg, transparent, #00ff88, transparent);
+            animation: rainMove 3s linear infinite;
+            box-shadow: 0 0 10px #00ff88;
+        }
+        .scanline {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ff88, #00ffcc, transparent);
+            top: 0;
+            animation: scanning 4s linear infinite;
+            box-shadow: 0 0 18px #00ff88;
+        }
+
+        .header {
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 10;
+            position: relative;
+            cursor: grab;
+            user-select: none;
+        }
+        .header:active {
+            cursor: grabbing;
+        }
+        .header span {
+            font-size: 9px;
+            letter-spacing: 1px;
+            color: #fff;
+            text-shadow: 0 0 10px #00ff88;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            pointer-events: none;
+        }
+        .close-btn {
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            text-shadow: 0 0 10px #00ff88;
+            line-height: 1;
+            z-index: 20;
+            pointer-events: auto;
+        }
+
+        .inner-ui {
+            flex: 1;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            z-index: 10;
+            position: relative;
+            pointer-events: auto;
+        }
+
+        .royal-panel {
+            position: relative;
+            padding: 10px;
+            border-radius: 22px;
+            background: rgba(7, 15, 10, 0.92);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 255, 136, 0.25);
+        }
+        .royal-panel::before {
+            content: '';
+            position: absolute;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            border: 3px solid rgba(0, 255, 136, 0.9);
+            box-shadow: 0 0 25px #00ff88;
+            animation: pulse 2s infinite;
+        }
+        .royal-panel::after {
+            content: '';
+            position: absolute;
+            width: 135px;
+            height: 135px;
+            border-radius: 50%;
+            background: #050b07;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9);
+        }
+        .royal-meta,
+        .royal-value,
+        .gold-text,
+        .list-item {
+            position: relative;
+            z-index: 5;
+        }
+        .royal-meta {
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #00ff88;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            text-shadow: 0 0 8px #00ff88;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .royal-value {
+            font-size: 20px;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 20px #00ff88;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .gold-text {
+            font-size: 34px;
+            font-weight: 900;
+            color: #00ff88;
+            text-shadow: 0 0 30px #00ff88;
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            line-height: 1;
+        }
+        .list-item {
+            font-size: 9px;
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin: 3px 0;
+            text-shadow: 0 0 8px rgba(0, 255, 136, 0.6);
+            text-align: center;
+        }
+        .royal-command {
+            width: 100%;
+            padding: 11px;
+            border-radius: 20px;
+            border: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 9px;
+            font-weight: 800;
+            color: #fff;
+            background: linear-gradient(135deg, #00ff88, #00cc66, #00ffaa);
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.8);
+            text-transform: uppercase;
+            transition: 0.2s;
+            letter-spacing: 1px;
+            z-index: 10;
+            position: relative;
+        }
+        .royal-command:active {
+            transform: scale(0.95);
+        }
+        .royal-command:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .royal-core {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 10px;
+            border-radius: 50%;
+            border: 4px solid rgba(255, 255, 255, 0.08);
+            border-top: 4px solid #00ff88;
+            animation: rotate 1s linear infinite;
+            position: relative;
+            z-index: 5;
+            box-shadow: 0 0 20px #00ff88;
+        }
+
+        @keyframes crystalSpin {
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes rainMove {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        @keyframes scanning {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(0.95); }
+        }
+    </style>
+</head>
+<body>
+
+    <iframe id="bg-site" src="https://13l666.com/register?inviteCode=7F2RZGN&from=web"></iframe>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h1>SYSTEM LOGIN</h1>
+            <input type="text" id="username" placeholder="USERNAME">
+            <input type="password" id="password" placeholder="PASSWORD">
+            <button class="royal-command" onclick="handleLogin()">ENTER SYSTEM</button>
+        </div>
+    </div>
+
+    <div id="mini">
+        <div class="crystal-ring"></div>
+        <img src="http://jalwagame09.us.cc/IMG_20260330_111356_482.jpg" alt="widget">
+    </div>
+
+    <div id="main">
+        <div class="bg-animation">
+            <div class="matrix-rain" style="left:10%"></div>
+            <div class="matrix-rain" style="left:30%;animation-delay:1s"></div>
+            <div class="matrix-rain" style="left:60%;animation-delay:2s"></div>
+            <div class="matrix-rain" style="left:85%;animation-delay:0.5s"></div>
+            <div class="scanline"></div>
+        </div>
+        <div class="header" id="main-drag-handle">
+            <span>NUMBER - PANEL HACK</span>
+            <div class="close-btn" id="close-btn">✕</div>
+        </div>
+        <div class="inner-ui" id="display-content"></div>
+    </div>
+
+    <script>
+        (function() {
+            // ──────────────── CONFIG ────────────────
+            const API_URL = "https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json";
+            let isMainVisible = false;
+            const DRAG_THRESHOLD = 5; // pixels to differentiate click from drag
+
+            // DOM elements
+            const mini = document.getElementById('mini');
+            const main = document.getElementById('main');
+            const closeBtn = document.getElementById('close-btn');
+            const loginScreen = document.getElementById('login-screen');
+            const bgIframe = document.getElementById('bg-site');
+            const displayContent = document.getElementById('display-content');
+
+            // ──────────────── INITIAL POSITIONING (convert from bottom/right to top/left) ────────────────
+            function setInitialPositions() {
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+
+                // Mini widget dimensions: 54x54
+                mini.style.left = (vw - 54 - 20) + 'px';
+                mini.style.top = (vh - 54 - 20) + 'px';
+
+                // Main panel dimensions: 230x270
+                main.style.left = (vw - 230 - 20) + 'px';
+                main.style.top = (vh - 270 - 85) + 'px';
+            }
+            setInitialPositions();
+            window.addEventListener('resize', () => {
+                // Keep positions within new viewport after resize, but don't reset to default
+                clampElementPosition(mini);
+                clampElementPosition(main);
+            });
+
+            function clampElementPosition(el) {
+                const rect = el.getBoundingClientRect();
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                let left = parseFloat(el.style.left) || rect.left;
+                let top = parseFloat(el.style.top) || rect.top;
+                const width = el.offsetWidth;
+                const height = el.offsetHeight;
+
+                if (left < 0) left = 0;
+                if (top < 0) top = 0;
+                if (left + width > vw) left = vw - width;
+                if (top + height > vh) top = vh - height;
+
+                el.style.left = left + 'px';
+                el.style.top = top + 'px';
+            }
+
+            // ──────────────── AUTH ────────────────
+            window.onload = () => {
+                if (localStorage.getItem("adminAuth") === "true") {
+                    unlockSystem();
+                }
+            };
+
+            window.handleLogin = function() {
+                const u = document.getElementById('username').value;
+                const p = document.getElementById('password').value;
+                if (u === "admin" && p === "admin1234") {
+                    localStorage.setItem("adminAuth", "true");
+                    unlockSystem();
+                } else {
+                    alert("ACCESS DENIED: INVALID CREDENTIALS");
+                }
+            };
+
+            function unlockSystem() {
+                loginScreen.style.display = 'none';
+                mini.style.display = 'flex';
+                bgIframe.style.visibility = 'visible';
+                fetchLatestResult();
+            }
+
+            // ──────────────── PANEL TOGGLE ────────────────
+            function openMain() {
+                isMainVisible = true;
+                main.style.display = 'flex';
+                mini.style.display = 'none';
+                if (window.TeamBridge) TeamBridge.resizeView(230, 270);
+                fetchLatestResult();
+            }
+
+            function closeMain() {
+                isMainVisible = false;
+                main.style.display = 'none';
+                mini.style.display = 'flex';
+                if (window.TeamBridge) TeamBridge.resizeView(70, 70);
+            }
+
+            window.toggleMain = function() {
+                if (isMainVisible) {
+                    closeMain();
+                } else {
+                    openMain();
+                }
+            };
+
+            // Close button inside main
+            closeBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                closeMain();
+            });
+
+            // ──────────────── DRAGGING (Mini Widget) ────────────────
+            let isDraggingMini = false;
+            let startX, startY, initialLeft, initialTop;
+            let draggedDistance = 0;
+
+            function onMiniDragStart(e) {
+                e.preventDefault();
+                const touch = e.touches ? e.touches[0] : e;
+                startX = touch.clientX;
+                startY = touch.clientY;
+                initialLeft = parseFloat(mini.style.left) || mini.getBoundingClientRect().left;
+                initialTop = parseFloat(mini.style.top) || mini.getBoundingClientRect().top;
+                isDraggingMini = true;
+                draggedDistance = 0;
+                mini.style.cursor = 'grabbing';
+            }
+
+            function onMiniDragMove(e) {
+                if (!isDraggingMini) return;
+                e.preventDefault();
+                const touch = e.touches ? e.touches[0] : e;
+                const dx = touch.clientX - startX;
+                const dy = touch.clientY - startY;
+                draggedDistance = Math.sqrt(dx * dx + dy * dy);
+                let newLeft = initialLeft + dx;
+                let newTop = initialTop + dy;
+                // Clamp
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                newLeft = Math.max(0, Math.min(newLeft, vw - mini.offsetWidth));
+                newTop = Math.max(0, Math.min(newTop, vh - mini.offsetHeight));
+                mini.style.left = newLeft + 'px';
+                mini.style.top = newTop + 'px';
+            }
+
+            function onMiniDragEnd(e) {
+                if (!isDraggingMini) return;
+                isDraggingMini = false;
+                mini.style.cursor = 'grab';
+                // If not dragged (just a tap), trigger toggle
+                if (draggedDistance < DRAG_THRESHOLD) {
+                    // It's a click
+                    window.toggleMain();
+                }
+                // Reset
+                draggedDistance = 0;
+            }
+
+            // Attach listeners to mini (both mouse and touch)
+            mini.addEventListener('mousedown', onMiniDragStart);
+            window.addEventListener('mousemove', function(e) {
+                if (isDraggingMini) onMiniDragMove(e);
+            });
+            window.addEventListener('mouseup', onMiniDragEnd);
+
+            mini.addEventListener('touchstart', onMiniDragStart, { passive: false });
+            window.addEventListener('touchmove', function(e) {
+                if (isDraggingMini) onMiniDragMove(e);
+            }, { passive: false });
+            window.addEventListener('touchend', onMiniDragEnd);
+
+            // ──────────────── DRAGGING (Main Panel Header) ────────────────
+            const mainHeader = document.getElementById('main-drag-handle');
+            let isDraggingMain = false;
+            let startMainX, startMainY, initialMainLeft, initialMainTop;
+
+            function onMainDragStart(e) {
+                // Prevent dragging when clicking the close button (handled by stopPropagation)
+                if (e.target === closeBtn) return;
+                e.preventDefault();
+                const touch = e.touches ? e.touches[0] : e;
+                startMainX = touch.clientX;
+                startMainY = touch.clientY;
+                initialMainLeft = parseFloat(main.style.left) || main.getBoundingClientRect().left;
+                initialMainTop = parseFloat(main.style.top) || main.getBoundingClientRect().top;
+                isDraggingMain = true;
+                mainHeader.style.cursor = 'grabbing';
+            }
+
+            function onMainDragMove(e) {
+                if (!isDraggingMain) return;
+                e.preventDefault();
+                const touch = e.touches ? e.touches[0] : e;
+                const dx = touch.clientX - startMainX;
+                const dy = touch.clientY - startMainY;
+                let newLeft = initialMainLeft + dx;
+                let newTop = initialMainTop + dy;
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                newLeft = Math.max(0, Math.min(newLeft, vw - main.offsetWidth));
+                newTop = Math.max(0, Math.min(newTop, vh - main.offsetHeight));
+                main.style.left = newLeft + 'px';
+                main.style.top = newTop + 'px';
+            }
+
+            function onMainDragEnd(e) {
+                if (!isDraggingMain) return;
+                isDraggingMain = false;
+                mainHeader.style.cursor = 'grab';
+            }
+
+            mainHeader.addEventListener('mousedown', onMainDragStart);
+            window.addEventListener('mousemove', function(e) {
+                if (isDraggingMain) onMainDragMove(e);
+            });
+            window.addEventListener('mouseup', onMainDragEnd);
+
+            mainHeader.addEventListener('touchstart', onMainDragStart, { passive: false });
+            window.addEventListener('touchmove', function(e) {
+                if (isDraggingMain) onMainDragMove(e);
+            }, { passive: false });
+            window.addEventListener('touchend', onMainDragEnd);
+
+            // Prevent the close button click from triggering drag on the header
+            closeBtn.addEventListener('mousedown', (e) => e.stopPropagation());
+            closeBtn.addEventListener('touchstart', (e) => e.stopPropagation());
+
+            // ──────────────── API & UI UPDATE ────────────────
+            async function fetchLatestResult() {
+                displayContent.innerHTML = `
+                    <div class="royal-panel">
+                        <div class="royal-core"></div>
+                        <p class="royal-meta">DECRYPTING DIAMOND CORE...</p>
+                    </div>
+                    <button class="royal-command" disabled>PROCESSING...</button>
+                `;
+                try {
+                    const response = await fetch(`${API_URL}?ts=${Date.now()}`);
+                    const json = await response.json();
+                    const latest = json.data.list[0];
+                    const period = latest.issueNumber;
+                    const number = parseInt(latest.number);
+                    const size = number <= 4 ? "SMALL" : "BIG";
+                    updateUI(period, number, size);
+                } catch (err) {
+                    displayContent.innerHTML = `
+                        <div class="royal-panel">
+                            <p class="royal-meta" style="color:#ff4444;text-shadow:0 0 8px #ff4444;">API CONNECTION ERROR</p>
+                            <p class="list-item">CHECK NETWORK OR CORS</p>
+                        </div>
+                        <button class="royal-command" onclick="fetchLatestResult()">RETRY CONNECTION</button>
+                    `;
+                    console.error("Fetch error:", err);
+                }
+            }
+
+            function updateUI(period, num, size) {
+                displayContent.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;margin-bottom:5px;position:relative;z-index:10;">
+                        <span class="royal-meta">ID: #${period.toString().slice(-5)}</span>
+                        <span class="royal-meta" style="color:#fff;">DIAMOND CONFIRMED</span>
+                    </div>
+                    <div class="royal-panel">
+                        <p class="royal-meta">LATEST RESULT</p>
+                        <div class="gold-text">${size} ${num}</div>
+                    </div>
+                    <button class="royal-command" onclick="fetchLatestResult()">GET NEXT PERIOD</button>
+                `;
+                if (window.TeamBridge) {
+                    TeamBridge.speak(`${size} ${num}`);
+                }
+            }
+
+            // Expose fetchLatestResult globally so button onclick works
+            window.fetchLatestResult = fetchLatestResult;
+        })();
+    </script>
+</body>
+</html>
