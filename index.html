@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
     <style>
         * {
@@ -9,14 +10,21 @@
             padding: 0;
             box-sizing: border-box;
             user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
         }
-        body,
-        html {
+        html, body {
             width: 100%;
             height: 100%;
+            overflow: hidden;
             background: #000;
             font-family: 'Rajdhani', sans-serif;
-            overflow: hidden;
+            touch-action: manipulation;
+            -webkit-overflow-scrolling: auto;
+            overscroll-behavior: none;
+            position: fixed;
+            top: 0;
+            left: 0;
         }
 
         #bg-site {
@@ -40,9 +48,11 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            padding-bottom: env(safe-area-inset-bottom);
         }
         .login-box {
             width: 300px;
+            max-width: 90vw;
             padding: 30px;
             border-radius: 22px;
             border: 1.5px solid rgba(0, 255, 136, 0.7);
@@ -119,6 +129,7 @@
             transition: none;
             z-index: 1000;
             touch-action: none;
+            -webkit-touch-callout: none;
         }
         #mini:active {
             cursor: grabbing;
@@ -164,6 +175,7 @@
             backdrop-filter: blur(12px);
             z-index: 1001;
             touch-action: none;
+            -webkit-backdrop-filter: blur(12px);
         }
         #main::before {
             content: '';
@@ -226,6 +238,7 @@
             position: relative;
             cursor: grab;
             user-select: none;
+            -webkit-user-select: none;
         }
         .header:active {
             cursor: grabbing;
@@ -247,6 +260,7 @@
             line-height: 1;
             z-index: 20;
             pointer-events: auto;
+            padding: 0 5px;
         }
 
         .inner-ui {
@@ -403,8 +417,8 @@
     <div id="login-screen">
         <div class="login-box">
             <h1>SYSTEM LOGIN</h1>
-            <input type="text" id="username" placeholder="USERNAME">
-            <input type="password" id="password" placeholder="PASSWORD">
+            <input type="text" id="username" placeholder="USERNAME" autocomplete="off">
+            <input type="password" id="password" placeholder="PASSWORD" autocomplete="off">
             <button class="royal-command" onclick="handleLogin()">ENTER SYSTEM</button>
         </div>
     </div>
@@ -431,12 +445,10 @@
 
     <script>
         (function() {
-            // ──────────────── CONFIG ────────────────
             const API_URL = "https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json";
             let isMainVisible = false;
-            const DRAG_THRESHOLD = 5; // pixels to differentiate click from drag
+            const DRAG_THRESHOLD = 5;
 
-            // DOM elements
             const mini = document.getElementById('mini');
             const main = document.getElementById('main');
             const closeBtn = document.getElementById('close-btn');
@@ -444,25 +456,10 @@
             const bgIframe = document.getElementById('bg-site');
             const displayContent = document.getElementById('display-content');
 
-            // ──────────────── INITIAL POSITIONING (convert from bottom/right to top/left) ────────────────
-            function setInitialPositions() {
-                const vw = window.innerWidth;
-                const vh = window.innerHeight;
-
-                // Mini widget dimensions: 54x54
-                mini.style.left = (vw - 54 - 20) + 'px';
-                mini.style.top = (vh - 54 - 20) + 'px';
-
-                // Main panel dimensions: 230x270
-                main.style.left = (vw - 230 - 20) + 'px';
-                main.style.top = (vh - 270 - 85) + 'px';
+            // Helper to get safe area bottom inset (for iPhone)
+            function getSafeBottom() {
+                return parseInt(getComputedStyle(document.documentElement).getPropertyValue('env(safe-area-inset-bottom)')) || 0;
             }
-            setInitialPositions();
-            window.addEventListener('resize', () => {
-                // Keep positions within new viewport after resize, but don't reset to default
-                clampElementPosition(mini);
-                clampElementPosition(main);
-            });
 
             function clampElementPosition(el) {
                 const rect = el.getBoundingClientRect();
@@ -472,17 +469,35 @@
                 let top = parseFloat(el.style.top) || rect.top;
                 const width = el.offsetWidth;
                 const height = el.offsetHeight;
+                const safeBottom = getSafeBottom();
 
-                if (left < 0) left = 0;
-                if (top < 0) top = 0;
-                if (left + width > vw) left = vw - width;
-                if (top + height > vh) top = vh - height;
-
+                left = Math.max(0, Math.min(left, vw - width));
+                top = Math.max(0, Math.min(top, vh - height - safeBottom));
                 el.style.left = left + 'px';
                 el.style.top = top + 'px';
             }
 
-            // ──────────────── AUTH ────────────────
+            function setInitialPositions() {
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                const safeBottom = getSafeBottom();
+
+                // Mini widget: default bottom-right, leaving room for safe area
+                mini.style.left = (vw - 54 - 20) + 'px';
+                mini.style.top = (vh - 54 - 20 - safeBottom) + 'px';
+
+                // Main panel: above widget area
+                main.style.left = (vw - 230 - 20) + 'px';
+                main.style.top = (vh - 270 - 85 - safeBottom) + 'px';
+            }
+
+            setInitialPositions();
+            window.addEventListener('resize', () => {
+                clampElementPosition(mini);
+                clampElementPosition(main);
+            });
+
+            // Auth
             window.onload = () => {
                 if (localStorage.getItem("adminAuth") === "true") {
                     unlockSystem();
@@ -507,7 +522,6 @@
                 fetchLatestResult();
             }
 
-            // ──────────────── PANEL TOGGLE ────────────────
             function openMain() {
                 isMainVisible = true;
                 main.style.display = 'flex';
@@ -524,23 +538,17 @@
             }
 
             window.toggleMain = function() {
-                if (isMainVisible) {
-                    closeMain();
-                } else {
-                    openMain();
-                }
+                if (isMainVisible) closeMain();
+                else openMain();
             };
 
-            // Close button inside main
-            closeBtn.addEventListener('click', function(e) {
+            closeBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 closeMain();
             });
 
-            // ──────────────── DRAGGING (Mini Widget) ────────────────
-            let isDraggingMini = false;
-            let startX, startY, initialLeft, initialTop;
-            let draggedDistance = 0;
+            // ─── Mini drag logic ───
+            let isDraggingMini = false, startX, startY, initialLeft, initialTop, draggedDistance = 0;
 
             function onMiniDragStart(e) {
                 e.preventDefault();
@@ -560,14 +568,12 @@
                 const touch = e.touches ? e.touches[0] : e;
                 const dx = touch.clientX - startX;
                 const dy = touch.clientY - startY;
-                draggedDistance = Math.sqrt(dx * dx + dy * dy);
+                draggedDistance = Math.sqrt(dx*dx + dy*dy);
                 let newLeft = initialLeft + dx;
                 let newTop = initialTop + dy;
-                // Clamp
-                const vw = window.innerWidth;
-                const vh = window.innerHeight;
+                const vw = window.innerWidth, vh = window.innerHeight, safeBottom = getSafeBottom();
                 newLeft = Math.max(0, Math.min(newLeft, vw - mini.offsetWidth));
-                newTop = Math.max(0, Math.min(newTop, vh - mini.offsetHeight));
+                newTop = Math.max(0, Math.min(newTop, vh - mini.offsetHeight - safeBottom));
                 mini.style.left = newLeft + 'px';
                 mini.style.top = newTop + 'px';
             }
@@ -576,35 +582,25 @@
                 if (!isDraggingMini) return;
                 isDraggingMini = false;
                 mini.style.cursor = 'grab';
-                // If not dragged (just a tap), trigger toggle
                 if (draggedDistance < DRAG_THRESHOLD) {
-                    // It's a click
                     window.toggleMain();
                 }
-                // Reset
                 draggedDistance = 0;
             }
 
-            // Attach listeners to mini (both mouse and touch)
             mini.addEventListener('mousedown', onMiniDragStart);
-            window.addEventListener('mousemove', function(e) {
-                if (isDraggingMini) onMiniDragMove(e);
-            });
+            window.addEventListener('mousemove', (e) => { if(isDraggingMini) onMiniDragMove(e); });
             window.addEventListener('mouseup', onMiniDragEnd);
 
-            mini.addEventListener('touchstart', onMiniDragStart, { passive: false });
-            window.addEventListener('touchmove', function(e) {
-                if (isDraggingMini) onMiniDragMove(e);
-            }, { passive: false });
+            mini.addEventListener('touchstart', onMiniDragStart, {passive: false});
+            window.addEventListener('touchmove', (e) => { if(isDraggingMini) onMiniDragMove(e); }, {passive: false});
             window.addEventListener('touchend', onMiniDragEnd);
 
-            // ──────────────── DRAGGING (Main Panel Header) ────────────────
+            // ─── Main panel drag (by header) ───
             const mainHeader = document.getElementById('main-drag-handle');
-            let isDraggingMain = false;
-            let startMainX, startMainY, initialMainLeft, initialMainTop;
+            let isDraggingMain = false, startMainX, startMainY, initialMainLeft, initialMainTop;
 
             function onMainDragStart(e) {
-                // Prevent dragging when clicking the close button (handled by stopPropagation)
                 if (e.target === closeBtn) return;
                 e.preventDefault();
                 const touch = e.touches ? e.touches[0] : e;
@@ -624,10 +620,9 @@
                 const dy = touch.clientY - startMainY;
                 let newLeft = initialMainLeft + dx;
                 let newTop = initialMainTop + dy;
-                const vw = window.innerWidth;
-                const vh = window.innerHeight;
+                const vw = window.innerWidth, vh = window.innerHeight, safeBottom = getSafeBottom();
                 newLeft = Math.max(0, Math.min(newLeft, vw - main.offsetWidth));
-                newTop = Math.max(0, Math.min(newTop, vh - main.offsetHeight));
+                newTop = Math.max(0, Math.min(newTop, vh - main.offsetHeight - safeBottom));
                 main.style.left = newLeft + 'px';
                 main.style.top = newTop + 'px';
             }
@@ -639,22 +634,17 @@
             }
 
             mainHeader.addEventListener('mousedown', onMainDragStart);
-            window.addEventListener('mousemove', function(e) {
-                if (isDraggingMain) onMainDragMove(e);
-            });
+            window.addEventListener('mousemove', (e) => { if(isDraggingMain) onMainDragMove(e); });
             window.addEventListener('mouseup', onMainDragEnd);
 
-            mainHeader.addEventListener('touchstart', onMainDragStart, { passive: false });
-            window.addEventListener('touchmove', function(e) {
-                if (isDraggingMain) onMainDragMove(e);
-            }, { passive: false });
+            mainHeader.addEventListener('touchstart', onMainDragStart, {passive: false});
+            window.addEventListener('touchmove', (e) => { if(isDraggingMain) onMainDragMove(e); }, {passive: false});
             window.addEventListener('touchend', onMainDragEnd);
 
-            // Prevent the close button click from triggering drag on the header
             closeBtn.addEventListener('mousedown', (e) => e.stopPropagation());
             closeBtn.addEventListener('touchstart', (e) => e.stopPropagation());
 
-            // ──────────────── API & UI UPDATE ────────────────
+            // API & UI
             async function fetchLatestResult() {
                 displayContent.innerHTML = `
                     <div class="royal-panel">
@@ -679,7 +669,6 @@
                         </div>
                         <button class="royal-command" onclick="fetchLatestResult()">RETRY CONNECTION</button>
                     `;
-                    console.error("Fetch error:", err);
                 }
             }
 
@@ -695,12 +684,9 @@
                     </div>
                     <button class="royal-command" onclick="fetchLatestResult()">GET NEXT PERIOD</button>
                 `;
-                if (window.TeamBridge) {
-                    TeamBridge.speak(`${size} ${num}`);
-                }
+                if (window.TeamBridge) TeamBridge.speak(`${size} ${num}`);
             }
 
-            // Expose fetchLatestResult globally so button onclick works
             window.fetchLatestResult = fetchLatestResult;
         })();
     </script>
